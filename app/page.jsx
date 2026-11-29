@@ -207,6 +207,30 @@ button.award { font: inherit; color: inherit; text-align: left; width: 100%; cur
 @keyframes slipPop { from { transform: rotate(-1.5deg) scale(.8); opacity: 0 } to { transform: rotate(-1.5deg) scale(1); opacity: 1 } }
 .game-section, .scratch-section, .jar-section { text-align: center }
 @media (prefers-reduced-motion: reduce) { .game-heart { animation-duration: 4s !important } .wish-slip { animation: none } }
+
+.map-box, .sky-box, .capsule, .secret-box, .openwhen-grid { max-width: 440px; margin: 0 auto; text-align: center }
+.map-box svg { width: 100%; height: auto }
+.route-line { animation: dashMove 1.5s linear infinite }
+@keyframes dashMove { to { stroke-dashoffset: -26 } }
+.map-note { margin: 6px 0 0; font-weight: 600 }
+.sky { position: relative; height: 260px; border-radius: 24px; background: linear-gradient(180deg, #1c1535, #3a2a63); overflow: hidden; box-shadow: 0 12px 28px #3a2a6355 }
+.sky-star { position: absolute; transform: translate(-50%, -50%); border: 0; background: transparent; color: #ffe9a8; font-size: 30px; cursor: pointer; padding: 8px; animation: twinkle 2.4s ease-in-out infinite }
+.sky-star.seen { color: #ffb3dd }
+@keyframes twinkle { 0%, 100% { opacity: .55; transform: translate(-50%, -50%) scale(.9) } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2) } }
+.sky-word { position: absolute; inset: auto 0 10px 0; color: #fff; font-weight: 600; font-size: 20px }
+.sky-card { min-height: 64px; margin: 12px 0 4px; padding: 12px 16px; border-radius: 18px; background: #ffffff59; font-size: 14px; line-height: 1.6 }
+.openwhen-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+.openwhen-card { padding: 22px 12px; border: 1px solid #ffffff66; border-radius: 22px; background: #ffffff59; font: inherit; font-weight: 600; font-size: 14px; color: inherit; cursor: pointer; transition: transform .3s cubic-bezier(.3, 1.6, .5, 1) }
+.openwhen-card:hover { transform: translateY(-5px) rotate(-2deg) }
+.capsule { padding: 22px; border-radius: 24px; background: #ffffff59; line-height: 1.7 }
+.capsule.locked b { font-size: 26px }
+.capsule-lock { font-size: 44px; animation: bob 3s ease-in-out infinite }
+.secret-box { display: flex; flex-direction: column; gap: 12px; align-items: center }
+.secret-box input { width: 100%; padding: 14px 18px; border-radius: 30px; border: 1px solid #d9ceff; background: #ffffffcc; color: #29243b; font: inherit; text-align: center }
+.secret-box.shake { animation: shakeX .45s }
+@keyframes shakeX { 0%, 100% { transform: translateX(0) } 20%, 60% { transform: translateX(-9px) } 40%, 80% { transform: translateX(9px) } }
+@media (max-width: 380px) { .openwhen-grid { grid-template-columns: 1fr } }
+@media (prefers-reduced-motion: reduce) { .sky-star, .route-line, .capsule-lock, .secret-box.shake { animation: none } }
 `;
 
 const wishes = [
@@ -356,7 +380,7 @@ function ScratchCard({ onDone }) {
     <div className="scratch-wrap" ref={wrapRef}>
       <div className="scratch-prize">
         <b>🎟️ Coupon unlocked!</b>
-        <span>You're my favourite person, even from far away 🌸</span>
+        <span>One free treat + a long hug from Fire Blaster 🍰</span>
       </div>
       <canvas
         ref={canvasRef}
@@ -370,6 +394,282 @@ function ScratchCard({ onDone }) {
         onPointerUp={() => (drawing.current = false)}
         onPointerCancel={() => (drawing.current = false)}
       />
+    </div>
+  );
+}
+
+const MY_CITY = "Surat";
+const HER_CITY = "Mihona";
+const DISTANCE = "1,040 km";
+const CAPSULE_DATE = "2027-07-31T00:00:00";
+const SECRET_WORD = "bestu";
+
+const openWhen = [
+  {
+    t: "💭 Open when you miss me",
+    m: "I miss you too, always. Close your eyes, think of our silliest moment, and smile. I'm just a message away.",
+  },
+  {
+    t: "🌧️ Open when you're sad",
+    m: "It's okay to have a bad day. You're stronger than you think, and I'm proud of you. Sending you the biggest virtual hug.",
+  },
+  {
+    t: "😂 Open when you need a laugh",
+    m: "Remember that time we couldn't stop laughing over nothing? Think of that. Now go and be chaotic, you queen.",
+  },
+  {
+    t: "🌙 Open when you can't sleep",
+    m: "Take a deep breath. Tomorrow will be kinder. Sleep well, bestu, and dream something sweet.",
+  },
+];
+
+const skyStars = [
+  {
+    x: 14,
+    y: 22,
+    t: "Our random snaps",
+    m: "Every random photo became a happy memory.",
+  },
+  {
+    x: 38,
+    y: 58,
+    t: "Our silly talks",
+    m: "Conversations that make no sense, but somehow make perfect sense to us.",
+  },
+  {
+    x: 62,
+    y: 20,
+    t: "Late-night laughs",
+    m: "The kind of laughing that makes your cheeks hurt.",
+  },
+  {
+    x: 80,
+    y: 55,
+    t: "Little moments",
+    m: "Tiny everyday things that turned into the best memories.",
+  },
+  {
+    x: 50,
+    y: 82,
+    t: "More to come",
+    m: "This is only one page of a very long story.",
+  },
+];
+
+function DistanceMap() {
+  return (
+    <div className="map-box">
+      <svg
+        viewBox="0 0 320 200"
+        role="img"
+        aria-label="Map showing the distance between two friends"
+      >
+        <path
+          id="route"
+          d="M50 150 Q160 0 270 62"
+          fill="none"
+          stroke="#e58fc3"
+          strokeWidth="2.5"
+          strokeDasharray="6 7"
+          className="route-line"
+        />
+        <circle cx="50" cy="150" r="9" fill="#e58fc3" />
+        <circle cx="270" cy="62" r="9" fill="#9f8cdb" />
+        <text
+          x="50"
+          y="178"
+          textAnchor="middle"
+          fontSize="13"
+          fill="currentColor"
+        >
+          {MY_CITY}
+        </text>
+        <text
+          x="270"
+          y="90"
+          textAnchor="middle"
+          fontSize="13"
+          fill="currentColor"
+        >
+          {HER_CITY}
+        </text>
+        <text fontSize="22" textAnchor="middle">
+          💗
+          <animateMotion dur="5s" repeatCount="indefinite">
+            <mpath href="#route" />
+          </animateMotion>
+        </text>
+      </svg>
+      <p className="map-note">{DISTANCE} apart, but always close at heart 💗</p>
+    </div>
+  );
+}
+
+function StarSky({ onDone }) {
+  const [seen, setSeen] = useState([]);
+  const [active, setActive] = useState(null);
+  const tap = (i) => {
+    setActive(i);
+    if (!seen.includes(i)) {
+      const next = [...seen, i];
+      setSeen(next);
+      if (next.length === skyStars.length) onDone();
+    }
+  };
+  const done = seen.length === skyStars.length;
+  return (
+    <div className="sky-box">
+      <div className="sky">
+        {skyStars.map((st, i) => (
+          <button
+            key={st.t}
+            className={`sky-star ${seen.includes(i) ? "seen" : ""}`}
+            style={{
+              left: `${st.x}%`,
+              top: `${st.y}%`,
+              animationDelay: `${i * 0.4}s`,
+            }}
+            onClick={() => tap(i)}
+            aria-label={st.t}
+          >
+            ✦
+          </button>
+        ))}
+        {done && <div className="sky-word">Bestu 💫</div>}
+      </div>
+      <div className="sky-card">
+        {active === null ? (
+          "Tap a star ✨"
+        ) : (
+          <>
+            <b>{skyStars[active].t}</b>
+            <br />
+            {skyStars[active].m}
+          </>
+        )}
+      </div>
+      <small>
+        {seen.length}/{skyStars.length} stars found
+      </small>
+    </div>
+  );
+}
+
+function OpenWhen({ onDone }) {
+  const [sel, setSel] = useState(null);
+  return (
+    <>
+      <div className="openwhen-grid">
+        {openWhen.map((o, i) => (
+          <button
+            key={o.t}
+            className="openwhen-card"
+            onClick={() => {
+              setSel(i);
+              onDone();
+            }}
+          >
+            {o.t}
+          </button>
+        ))}
+      </div>
+      {sel !== null && (
+        <div className="modal-backdrop" onClick={() => setSel(null)}>
+          <div
+            className="letter-modal award-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className="close-modal"
+              onClick={() => setSel(null)}
+              aria-label="Close"
+            >
+              <X size={18} />
+            </button>
+            <h2>{openWhen[sel].t}</h2>
+            <p>{openWhen[sel].m}</p>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function TimeCapsule() {
+  const [left, setLeft] = useState(null);
+  useEffect(() => {
+    const preview = window.location.search.includes("unlock");
+    const tick = () =>
+      setLeft(preview ? 0 : new Date(CAPSULE_DATE).getTime() - Date.now());
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+  if (left === null) return null;
+  if (left > 0) {
+    const d = Math.floor(left / 86400000);
+    const h = Math.floor((left % 86400000) / 3600000);
+    const m = Math.floor((left % 3600000) / 60000);
+    return (
+      <div className="capsule locked">
+        <div className="capsule-lock">🔒</div>
+        <p>This letter opens on her birthday</p>
+        <b>
+          {d}d {h}h {m}m
+        </b>
+      </div>
+    );
+  }
+  return (
+    <div className="capsule">
+      <h3>💌 Your time capsule is open!</h3>
+      <p>
+        Hey bestu, I wrote this a long time ago, for today. I hope this year
+        gave you everything you wished for. Whatever happened, I'm so proud of
+        you, and I'm so lucky to be your friend. Happy birthday, again and
+        always. 💗
+      </p>
+    </div>
+  );
+}
+
+function SecretPage({ onDone }) {
+  const [val, setVal] = useState("");
+  const [ok, setOk] = useState(false);
+  const [shake, setShake] = useState(false);
+  const check = () => {
+    if (val.trim().toLowerCase() === SECRET_WORD) {
+      setOk(true);
+      onDone();
+    } else {
+      setShake(true);
+      setTimeout(() => setShake(false), 500);
+    }
+  };
+  if (ok) {
+    return (
+      <div className="capsule">
+        <h3>🗝️ You found the secret!</h3>
+        <p>
+          Only you and I know this word. Here's my secret promise: wherever you
+          are, I'll always be your biggest fan. 💗
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div className={`secret-box ${shake ? "shake" : ""}`}>
+      <input
+        value={val}
+        onChange={(e) => setVal(e.target.value)}
+        onKeyDown={(e) => e.key === "Enter" && check()}
+        placeholder="Type our secret word…"
+        aria-label="Secret word"
+      />
+      <button className="primary-button" onClick={check}>
+        Unlock 🔓
+      </button>
+      {shake && <small>Hmm, not quite. Think about our inside joke 😉</small>}
     </div>
   );
 }
@@ -714,6 +1014,61 @@ export default function Home() {
                 <div className="gift-stars">✧ ✦ ✧</div>
               </div>
             )}
+          </section>
+
+          <section className="section">
+            <div className="section-kicker">
+              <Heart size={15} /> far, yet close
+            </div>
+            <h2>
+              Distance <span>map</span>
+            </h2>
+            <DistanceMap />
+          </section>
+
+          <section className="section">
+            <div className="section-kicker">
+              <Star size={15} /> memory sky
+            </div>
+            <h2>
+              Our little <span>stars</span>
+            </h2>
+            <p className="section-intro">
+              Every star holds a memory. Can you find them all?
+            </p>
+            <StarSky onDone={celebrate} />
+          </section>
+
+          <section className="section">
+            <div className="section-kicker">
+              <Mail size={15} /> open when
+            </div>
+            <h2>
+              Open <span>when...</span>
+            </h2>
+            <p className="section-intro">A letter for every mood.</p>
+            <OpenWhen onDone={celebrate} />
+          </section>
+
+          <section className="section">
+            <div className="section-kicker">
+              <Gift size={15} /> time capsule
+            </div>
+            <h2>
+              A letter from <span>the past</span>
+            </h2>
+            <TimeCapsule />
+          </section>
+
+          <section className="section">
+            <div className="section-kicker">
+              <Sparkles size={15} /> secret page
+            </div>
+            <h2>
+              Only for <span>you</span>
+            </h2>
+            <p className="section-intro">Type the secret word only we know.</p>
+            <SecretPage onDone={celebrate} />
           </section>
 
           <section className="section game-section">
