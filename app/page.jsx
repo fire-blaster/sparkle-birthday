@@ -192,7 +192,187 @@ button.award { font: inherit; color: inherit; text-align: left; width: 100%; cur
 .award-modal h2 { font-size: clamp(22px, 6.5vw, 30px); line-height: 1.25; margin: 0 0 10px }
 .award-modal p { margin: 0 auto; max-width: 34ch; font-size: clamp(13px, 3.6vw, 15px) }
 @keyframes popIn { from { transform: scale(.7) rotate(-4deg); opacity: 0 } to { transform: scale(1) rotate(0); opacity: 1 } }
+
+.game-box, .scratch-wrap { max-width: 420px; margin: 0 auto; text-align: center }
+.game-bar { display: flex; justify-content: space-between; padding: 8px 14px; margin-bottom: 10px; border-radius: 30px; background: #ffffff59; font-weight: 600 }
+.game-area { position: relative; height: 320px; overflow: hidden; border-radius: 24px; margin-bottom: 16px; background: linear-gradient(180deg, #ffffff22, #d9ceff33); border: 1px solid #ffffff55; touch-action: manipulation }
+.game-heart { position: absolute; top: -50px; border: 0; background: transparent; font-size: 36px; cursor: pointer; padding: 4px; animation: heartDrop linear forwards }
+@keyframes heartDrop { to { transform: translateY(380px) rotate(25deg) } }
+.game-overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; font-weight: 600; font-size: 18px }
+.scratch-wrap { position: relative; height: 150px; border-radius: 22px; overflow: hidden; box-shadow: 0 12px 28px #b28bd533 }
+.scratch-prize { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px; background: #fff3c9; color: #6b4a2f }
+.scratch-canvas { position: absolute; inset: 0; width: 100%; height: 150px; touch-action: none; cursor: crosshair; transition: opacity .6s }
+.scratch-canvas.gone { opacity: 0; pointer-events: none }
+.wish-slip { max-width: 380px; min-height: 90px; margin: 0 auto 20px; padding: 20px; display: grid; place-items: center; border-radius: 18px 18px 18px 4px; background: #fff8d8; color: #6b4a2f; font-weight: 600; transform: rotate(-1.5deg); animation: slipPop .5s cubic-bezier(.3, 1.6, .5, 1) }
+@keyframes slipPop { from { transform: rotate(-1.5deg) scale(.8); opacity: 0 } to { transform: rotate(-1.5deg) scale(1); opacity: 1 } }
+.game-section, .scratch-section, .jar-section { text-align: center }
+@media (prefers-reduced-motion: reduce) { .game-heart { animation-duration: 4s !important } .wish-slip { animation: none } }
 `;
+
+const wishes = [
+  "May every day this year feel like cake day 🍰",
+  "Wishing you tiny happy surprises all year 🌸",
+  "May your favourite people always stay close ✨",
+  "Here's to big dreams and even bigger smiles 🎀",
+  "May you always find a cozy corner and a sweet treat 🍓",
+  "Hoping this year is as bright as you are 💫",
+];
+
+function HeartGame({ onDone }) {
+  const [playing, setPlaying] = useState(false);
+  const [score, setScore] = useState(0);
+  const [time, setTime] = useState(20);
+  const [hearts, setHearts] = useState([]);
+  const [best, setBest] = useState(0);
+  const idRef = useRef(0);
+
+  useEffect(() => {
+    if (!playing) return;
+    const spawn = setInterval(() => {
+      idRef.current += 1;
+      const h = {
+        id: idRef.current,
+        left: 6 + Math.random() * 82,
+        dur: 2.4 + Math.random() * 1.6,
+        icon: ["💗", "💖", "🩷", "💜", "⭐"][Math.floor(Math.random() * 5)],
+      };
+      setHearts((p) => [...p.slice(-14), h]);
+    }, 550);
+    const tick = setInterval(() => setTime((t) => t - 1), 1000);
+    return () => {
+      clearInterval(spawn);
+      clearInterval(tick);
+    };
+  }, [playing]);
+
+  useEffect(() => {
+    if (playing && time <= 0) {
+      setPlaying(false);
+      setHearts([]);
+      setBest((b) => Math.max(b, score));
+      onDone();
+    }
+  }, [time, playing, score, onDone]);
+
+  const start = () => {
+    setScore(0);
+    setTime(20);
+    setHearts([]);
+    setPlaying(true);
+  };
+  const catchHeart = (id) => {
+    setHearts((p) => p.filter((h) => h.id !== id));
+    setScore((v) => v + 1);
+  };
+
+  return (
+    <div className="game-box">
+      <div className="game-bar">
+        <span>💗 {score}</span>
+        <span>⏱ {playing ? time : 20}s</span>
+        <span>🏆 {best}</span>
+      </div>
+      <div className="game-area">
+        {hearts.map((h) => (
+          <button
+            key={h.id}
+            className="game-heart"
+            style={{ left: `${h.left}%`, animationDuration: `${h.dur}s` }}
+            onPointerDown={(e) => {
+              e.stopPropagation();
+              catchHeart(h.id);
+            }}
+            onAnimationEnd={() =>
+              setHearts((p) => p.filter((x) => x.id !== h.id))
+            }
+            aria-label="Catch heart"
+          >
+            {h.icon}
+          </button>
+        ))}
+        {!playing && (
+          <div className="game-overlay">
+            {best > 0
+              ? `Time's up! You caught ${score} 💖`
+              : "Catch as many hearts as you can!"}
+          </div>
+        )}
+      </div>
+      {!playing && (
+        <button className="primary-button" onClick={start}>
+          {best > 0 ? "Play again" : "Start game"} 🎮
+        </button>
+      )}
+    </div>
+  );
+}
+
+function ScratchCard({ onDone }) {
+  const canvasRef = useRef(null);
+  const wrapRef = useRef(null);
+  const [revealed, setRevealed] = useState(false);
+  const drawing = useRef(false);
+  const moves = useRef(0);
+
+  useEffect(() => {
+    const c = canvasRef.current;
+    const w = wrapRef.current.clientWidth;
+    c.width = w;
+    c.height = 150;
+    const g = c.getContext("2d");
+    const grad = g.createLinearGradient(0, 0, w, 150);
+    grad.addColorStop(0, "#f6cde3");
+    grad.addColorStop(1, "#d9ceff");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, w, 150);
+    g.fillStyle = "#7a5f95";
+    g.font = "600 18px sans-serif";
+    g.textAlign = "center";
+    g.fillText("✦ Scratch here ✦", w / 2, 82);
+  }, []);
+
+  const scratch = (e) => {
+    if (!drawing.current || revealed) return;
+    const c = canvasRef.current;
+    const r = c.getBoundingClientRect();
+    const g = c.getContext("2d");
+    g.globalCompositeOperation = "destination-out";
+    g.beginPath();
+    g.arc(e.clientX - r.left, e.clientY - r.top, 20, 0, Math.PI * 2);
+    g.fill();
+    moves.current += 1;
+    if (moves.current % 8 === 0) {
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      let clear = 0;
+      for (let i = 3; i < d.length; i += 40) if (d[i] === 0) clear++;
+      if (clear / (d.length / 40) > 0.4) {
+        setRevealed(true);
+        onDone();
+      }
+    }
+  };
+
+  return (
+    <div className="scratch-wrap" ref={wrapRef}>
+      <div className="scratch-prize">
+        <b>🎟️ Coupon unlocked!</b>
+        <span>You're my favourite person, even from far away 🌸</span>
+      </div>
+      <canvas
+        ref={canvasRef}
+        className={`scratch-canvas ${revealed ? "gone" : ""}`}
+        onPointerDown={(e) => {
+          drawing.current = true;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          scratch(e);
+        }}
+        onPointerMove={scratch}
+        onPointerUp={() => (drawing.current = false)}
+        onPointerCancel={() => (drawing.current = false)}
+      />
+    </div>
+  );
+}
 
 export default function Home() {
   const [opened, setOpened] = useState(false);
@@ -201,6 +381,8 @@ export default function Home() {
   const [wishMade, setWishMade] = useState(false);
   const [showSecret, setShowSecret] = useState(false);
   const [award, setAward] = useState(null);
+  const [wish, setWish] = useState("");
+  const [wishKey, setWishKey] = useState(0);
   const [musicOn, setMusicOn] = useState(false);
   const audioRef = useRef(null);
 
@@ -532,6 +714,58 @@ export default function Home() {
                 <div className="gift-stars">✧ ✦ ✧</div>
               </div>
             )}
+          </section>
+
+          <section className="section game-section">
+            <div className="section-kicker">
+              <PartyPopper size={15} /> a tiny game
+            </div>
+            <h2>
+              Catch the <span>hearts</span>
+            </h2>
+            <p className="section-intro">
+              Tap the hearts before they fall. You have 20 seconds!
+            </p>
+            <HeartGame onDone={celebrate} />
+          </section>
+
+          <section className="section scratch-section">
+            <div className="section-kicker">
+              <Gift size={15} /> a lucky surprise
+            </div>
+            <h2>
+              Scratch your <span>card</span>
+            </h2>
+            <p className="section-intro">
+              Use your finger or mouse to scratch.
+            </p>
+            <ScratchCard onDone={celebrate} />
+          </section>
+
+          <section className="section jar-section">
+            <div className="section-kicker">
+              <Sparkles size={15} /> wish jar
+            </div>
+            <h2>
+              Pull a <span>wish</span>
+            </h2>
+            <div className="wish-slip" key={wishKey}>
+              {wish || "Tap the button to pull a wish from the jar 🫙"}
+            </div>
+            <button
+              className="wish-button"
+              onClick={() => {
+                let n;
+                do {
+                  n = wishes[Math.floor(Math.random() * wishes.length)];
+                } while (n === wish);
+                setWish(n);
+                setWishKey((k) => k + 1);
+                celebrate();
+              }}
+            >
+              Pull a wish 🫙
+            </button>
           </section>
 
           <footer className="footer">
