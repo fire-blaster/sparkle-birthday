@@ -380,7 +380,7 @@ function ScratchCard({ onDone }) {
     <div className="scratch-wrap" ref={wrapRef}>
       <div className="scratch-prize">
         <b>🎟️ Coupon unlocked!</b>
-        <span>One free treat + a long hug from Fire Blaster 🍰</span>
+        <span>You're my favourite person, even from far away 🌸</span>
       </div>
       <canvas
         ref={canvasRef}
