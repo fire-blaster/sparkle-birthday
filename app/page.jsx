@@ -231,6 +231,36 @@ button.award { font: inherit; color: inherit; text-align: left; width: 100%; cur
 @keyframes shakeX { 0%, 100% { transform: translateX(0) } 20%, 60% { transform: translateX(-9px) } 40%, 80% { transform: translateX(9px) } }
 @media (max-width: 380px) { .openwhen-grid { grid-template-columns: 1fr } }
 @media (prefers-reduced-motion: reduce) { .sky-star, .route-line, .capsule-lock, .secret-box.shake { animation: none } }
+
+.candle-section { text-align: center }
+.candle-box { max-width: 320px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 14px }
+.candle-cake { width: min(260px, 70vw); filter: drop-shadow(0 12px 18px #ff9ec455) }
+.candle-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: candleFlick 1s ease-in-out infinite alternate }
+@keyframes candleFlick { from { transform: scale(1, 1) rotate(-3deg) } to { transform: scale(.9, 1.12) rotate(3deg) } }
+.candle-smoke { opacity: 0 }
+.is-out .candle-flame { display: none }
+.is-out .candle-smoke { animation: candlePuff 1.8s ease-out forwards }
+@keyframes candlePuff { from { opacity: .8; transform: translateY(0) } to { opacity: 0; transform: translateY(-24px) } }
+.candle-msg { margin: 0; font-weight: 600 }
+@media (prefers-reduced-motion: reduce) { .candle-flame, .is-out .candle-smoke { animation: none } }
+
+.teddy-section { text-align: center }
+.teddy-box { max-width: 320px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px }
+.teddy-wrap { position: relative; width: min(240px, 68vw); cursor: pointer }
+.teddy { width: 100%; height: auto; filter: drop-shadow(0 14px 18px #b28bd544); animation: bob 3.4s ease-in-out infinite }
+.teddy-eyes { transition: transform .12s }
+.blush { opacity: 0; transition: opacity .3s }
+.belly-heart { opacity: 0; transition: opacity .3s }
+.arm { transition: transform .45s cubic-bezier(.3, 1.6, .5, 1) }
+.is-hug .arm-l { transform: rotate(-62deg) }
+.is-hug .arm-r { transform: rotate(62deg) }
+.is-hug .blush, .is-hug .belly-heart { opacity: .9 }
+.is-hug .teddy-body { transform-origin: 110px 230px; animation: teddySquish .5s ease-in-out 2 }
+@keyframes teddySquish { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.06, .94) } }
+.teddy-heart { position: absolute; bottom: 40%; font-size: 22px; pointer-events: none; animation: heartFloat 1.8s ease-out forwards }
+@keyframes heartFloat { from { opacity: 1; transform: translateY(0) scale(.6) } to { opacity: 0; transform: translateY(-130px) scale(1.2) } }
+.teddy-msg { margin: 0; font-weight: 600; min-height: 1.6em }
+@media (prefers-reduced-motion: reduce) { .teddy, .is-hug .teddy-body, .teddy-heart { animation: none } }
 `;
 
 const wishes = [
@@ -674,6 +704,214 @@ function SecretPage({ onDone }) {
   );
 }
 
+function CandleCake({ onDone }) {
+  const [out, setOut] = useState(false);
+  const toggle = () => {
+    if (!out) onDone();
+    setOut(!out);
+  };
+  return (
+    <div className={`candle-box ${out ? "is-out" : ""}`}>
+      <svg
+        viewBox="0 0 240 230"
+        className="candle-cake"
+        role="img"
+        aria-label="Birthday cake with candles"
+      >
+        <ellipse cx="120" cy="214" rx="100" ry="12" fill="#e9d7ff" />
+        <rect x="36" y="140" width="168" height="70" rx="22" fill="#ffc2dc" />
+        <path
+          d="M36 160q14 18 28 0t28 0 28 0 28 0 28 0 28 0v-8a22 22 0 0 0-22-22H58a22 22 0 0 0-22 22z"
+          fill="#fff"
+        />
+        <rect x="62" y="84" width="116" height="62" rx="20" fill="#d6c1ff" />
+        <path
+          d="M62 108q12 16 24 0t24 0 24 0 24 0 22 0v-6a20 20 0 0 0-20-20H82a20 20 0 0 0-20 20z"
+          fill="#fff"
+        />
+        <circle cx="90" cy="178" r="5" fill="#ff8fbd" />
+        <circle cx="120" cy="186" r="5" fill="#b99cff" />
+        <circle cx="150" cy="178" r="5" fill="#ffd36e" />
+        {[84, 120, 156].map((x, i) => (
+          <g key={x}>
+            <rect
+              x={x - 6}
+              y="52"
+              width="12"
+              height="34"
+              rx="5"
+              fill="#ffd36e"
+            />
+            <g
+              className="candle-flame"
+              style={{ animationDelay: `${i * 0.25}s` }}
+            >
+              <path
+                d={`M${x} 18c9 11 11 18 0 29-11-11-9-18 0-29z`}
+                fill="#ffb347"
+              />
+              <path
+                d={`M${x} 29c4 6 4 11 0 16-4-5-4-10 0-16z`}
+                fill="#fff3b0"
+              />
+            </g>
+            <path
+              className="candle-smoke"
+              d={`M${x} 44q-7-9 0-16t0-12`}
+              stroke="#b9a9d0"
+              strokeWidth="3"
+              fill="none"
+              strokeLinecap="round"
+            />
+          </g>
+        ))}
+      </svg>
+      <p className="candle-msg">
+        {out
+          ? "Wish made! May it come true 💫"
+          : "Close your eyes, make a wish, then blow!"}
+      </p>
+      <button className="wish-button" onClick={toggle}>
+        {out ? "Light them again 🕯️" : "Blow the candles 🎂"}
+      </button>
+    </div>
+  );
+}
+
+function TeddyHug({ onDone }) {
+  const [hug, setHug] = useState(false);
+  const [count, setCount] = useState(0);
+  const [look, setLook] = useState({ x: 0, y: 0 });
+  const svgRef = useRef(null);
+  const msgs = [
+    "Tap me for a hug! 🧸",
+    "Hug delivered across " + DISTANCE + "! 🤗",
+    "Teddy is holding you extra tight 💗",
+    "Teddy will keep hugging you until we meet 🫶",
+  ];
+
+  useEffect(() => {
+    const move = (e) => {
+      const r = svgRef.current?.getBoundingClientRect();
+      if (!r) return;
+      const dx = (e.clientX - (r.left + r.width / 2)) / 40;
+      const dy = (e.clientY - (r.top + r.height * 0.4)) / 40;
+      setLook({
+        x: Math.max(-4, Math.min(4, dx)),
+        y: Math.max(-3, Math.min(3, dy)),
+      });
+    };
+    window.addEventListener("pointermove", move);
+    return () => window.removeEventListener("pointermove", move);
+  }, []);
+
+  const giveHug = () => {
+    setHug(true);
+    setCount((c) => c + 1);
+    onDone();
+    setTimeout(() => setHug(false), 2200);
+  };
+
+  return (
+    <div className={`teddy-box ${hug ? "is-hug" : ""}`}>
+      <div className="teddy-wrap" onClick={giveHug}>
+        <svg
+          ref={svgRef}
+          viewBox="0 0 220 250"
+          className="teddy"
+          role="img"
+          aria-label="A cute teddy bear giving a hug"
+        >
+          <g className="teddy-body">
+            <circle cx="58" cy="52" r="26" fill="#c98f5e" />
+            <circle cx="162" cy="52" r="26" fill="#c98f5e" />
+            <circle cx="58" cy="52" r="14" fill="#f3cfa8" />
+            <circle cx="162" cy="52" r="14" fill="#f3cfa8" />
+            <ellipse cx="110" cy="205" rx="58" ry="46" fill="#d9a06b" />
+            <ellipse cx="110" cy="210" rx="34" ry="30" fill="#f3cfa8" />
+            <ellipse cx="78" cy="238" rx="20" ry="11" fill="#c98f5e" />
+            <ellipse cx="142" cy="238" rx="20" ry="11" fill="#c98f5e" />
+            <g className="arm arm-l" style={{ transformOrigin: "72px 170px" }}>
+              <ellipse cx="54" cy="196" rx="15" ry="36" fill="#c98f5e" />
+            </g>
+            <g className="arm arm-r" style={{ transformOrigin: "148px 170px" }}>
+              <ellipse cx="166" cy="196" rx="15" ry="36" fill="#c98f5e" />
+            </g>
+            <circle cx="110" cy="100" r="62" fill="#d9a06b" />
+            <ellipse cx="110" cy="122" rx="27" ry="21" fill="#f3cfa8" />
+            <ellipse cx="110" cy="112" rx="9" ry="6.5" fill="#5a3a2a" />
+            <path
+              d="M110 118v8m-10 0q10 9 20 0"
+              stroke="#5a3a2a"
+              strokeWidth="3"
+              fill="none"
+              strokeLinecap="round"
+            />
+            <g
+              className="teddy-eyes"
+              style={{ transform: `translate(${look.x}px, ${look.y}px)` }}
+            >
+              <circle cx="86" cy="92" r="8" fill="#2b1d18" />
+              <circle cx="134" cy="92" r="8" fill="#2b1d18" />
+              <circle cx="88.5" cy="89.5" r="2.5" fill="#fff" />
+              <circle cx="136.5" cy="89.5" r="2.5" fill="#fff" />
+            </g>
+            <ellipse
+              className="blush"
+              cx="68"
+              cy="112"
+              rx="11"
+              ry="7"
+              fill="#ff8fb3"
+            />
+            <ellipse
+              className="blush"
+              cx="152"
+              cy="112"
+              rx="11"
+              ry="7"
+              fill="#ff8fb3"
+            />
+            <text
+              className="belly-heart"
+              x="110"
+              y="222"
+              textAnchor="middle"
+              fontSize="30"
+            >
+              💗
+            </text>
+          </g>
+        </svg>
+        {hug &&
+          [0, 1, 2, 3, 4].map((i) => (
+            <span
+              key={i + "-" + count}
+              className="teddy-heart"
+              style={{
+                left: `${22 + i * 14}%`,
+                animationDelay: `${i * 0.15}s`,
+              }}
+            >
+              💗
+            </span>
+          ))}
+      </div>
+      <p className="teddy-msg">
+        {count === 0 ? msgs[0] : msgs[1 + (count % 3)]}
+      </p>
+      <button className="wish-button" onClick={giveHug}>
+        Send a hug 🤗
+      </button>
+      <small>
+        {count > 0
+          ? count + (count === 1 ? " hug sent" : " hugs sent")
+          : "Distance can't stop teddy hugs"}
+      </small>
+    </div>
+  );
+}
+
 export default function Home() {
   const [opened, setOpened] = useState(false);
   const [letterOpen, setLetterOpen] = useState(false);
@@ -905,6 +1143,16 @@ export default function Home() {
             )}
           </section>
 
+          <section className="section candle-section">
+            <div className="section-kicker">
+              <Cake size={15} /> make a wish
+            </div>
+            <h2>
+              Blow the <span>candles</span>
+            </h2>
+            <CandleCake onDone={celebrate} />
+          </section>
+
           <section className="section memories" id="memories">
             <div className="section-kicker">
               <Camera size={15} /> little moments
@@ -1024,6 +1272,17 @@ export default function Home() {
               Distance <span>map</span>
             </h2>
             <DistanceMap />
+          </section>
+
+          <section className="section teddy-section">
+            <div className="section-kicker">
+              <Heart size={15} /> a hug from far
+            </div>
+            <h2>
+              Teddy <span>hug</span>
+            </h2>
+            <p className="section-intro">Teddy hugs you till I can.</p>
+            <TeddyHug onDone={celebrate} />
           </section>
 
           <section className="section">
