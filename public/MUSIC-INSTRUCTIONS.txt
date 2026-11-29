@@ -1,0 +1,9 @@
+ADD BACKGROUND MUSIC
+
+1. Choose an audio track you have permission to use (royalty-free, licensed, or your own).
+2. Rename the file to: birthday-music.mp3
+3. Place it in this public folder (public/birthday-music.mp3).
+4. Deploy/redeploy the website.
+
+The music starts when the visitor clicks “Open your surprise”. The Music button can pause/resume it.
+The track loops. If the browser blocks playback, tap the Music button once.
