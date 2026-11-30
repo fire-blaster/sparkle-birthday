@@ -508,14 +508,149 @@ function SecretPage({ onDone }) {
   );
 }
 
-function CandleCake({ onDone }) {
+function Fireworks() {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const c = ref.current;
+    const g = c.getContext("2d");
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const resize = () => {
+      c.width = window.innerWidth * dpr;
+      c.height = window.innerHeight * dpr;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+    const colors = [
+      "#ffd36e",
+      "#ff8fbd",
+      "#c5a5ff",
+      "#8fd3ff",
+      "#ffb347",
+      "#fff3bf",
+    ];
+    const pick = () => colors[Math.floor(Math.random() * colors.length)];
+    let rockets = [];
+    let sparks = [];
+    let raf;
+    let last = 0;
+    let stop = false;
+    const launch = () => {
+      rockets.push({
+        x: window.innerWidth * (0.15 + Math.random() * 0.7),
+        y: window.innerHeight,
+        ty: window.innerHeight * (0.15 + Math.random() * 0.35),
+        vy: -(7 + Math.random() * 3),
+        c: pick(),
+      });
+    };
+    const burst = (x, y, col) => {
+      const n = 48 + Math.floor(Math.random() * 24);
+      const mix = Math.random() < 0.5;
+      for (let i = 0; i < n; i++) {
+        const a = (Math.PI * 2 * i) / n;
+        const sp = 2 + Math.random() * 3.2;
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp,
+          life: 1,
+          c: mix ? pick() : col,
+        });
+      }
+    };
+    const loop = (t) => {
+      if (stop) return;
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      g.globalCompositeOperation = "destination-out";
+      g.fillStyle = "rgba(0,0,0,0.22)";
+      g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = "lighter";
+      if (t - last > 420) {
+        launch();
+        last = t;
+      }
+      rockets = rockets.filter((r) => {
+        r.y += r.vy;
+        r.vy *= 0.99;
+        if (r.y <= r.ty || r.vy > -2) {
+          burst(r.x, r.y, r.c);
+          return false;
+        }
+        g.fillStyle = r.c;
+        g.beginPath();
+        g.arc(r.x, r.y, 2.2, 0, 6.283);
+        g.fill();
+        return true;
+      });
+      sparks = sparks.filter((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.985;
+        p.vy = p.vy * 0.985 + 0.045;
+        p.life -= 0.014;
+        if (p.life <= 0) return false;
+        g.globalAlpha = p.life;
+        g.fillStyle = p.c;
+        g.beginPath();
+        g.arc(p.x, p.y, 2, 0, 6.283);
+        g.fill();
+        g.globalAlpha = 1;
+        return true;
+      });
+      raf = requestAnimationFrame(loop);
+    };
+    launch();
+    raf = requestAnimationFrame(loop);
+    return () => {
+      stop = true;
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
+  return <canvas ref={ref} className="fw-canvas" aria-hidden="true" />;
+}
+
+function CandleCake() {
   const [out, setOut] = useState(false);
+  const [show, setShow] = useState(false);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const toggle = () => {
-    if (!out) onDone();
+    clearTimeout(timer.current);
+    if (!out) {
+      setShow(true);
+      timer.current = setTimeout(() => setShow(false), 7000);
+    } else {
+      setShow(false);
+    }
     setOut(!out);
   };
   return (
     <div className={`candle-box ${out ? "is-out" : ""}`}>
+      {show && (
+        <div className="fw-layer" aria-hidden="true">
+          <Fireworks />
+          <div className="hb-text">
+            {["Happy", "Birthday!"].map((w, wi) => (
+              <div className="hb-line" key={w}>
+                {w.split("").map((ch, i) => (
+                  <span
+                    key={i}
+                    style={{ animationDelay: `${(wi * 6 + i) * 0.07}s` }}
+                  >
+                    {ch}
+                  </span>
+                ))}
+              </div>
+            ))}
+            <div className="hb-sub">✨ may all your wishes come true 💖 ✨</div>
+          </div>
+        </div>
+      )}
       <svg
         viewBox="0 0 240 230"
         className="candle-cake"
@@ -978,6 +1113,444 @@ function PillowFight({ onDone }) {
   );
 }
 
+const dressHats = [
+  { k: "party", l: "Party hat 🎉" },
+  { k: "crown", l: "Crown 👑" },
+  { k: "flowers", l: "Flower crown 🌸" },
+];
+const dressFaces = [
+  { k: "round", l: "Round glasses 🤓" },
+  { k: "hearts", l: "Heart glasses 😍" },
+  { k: "sun", l: "Sunglasses 😎" },
+];
+const dressNecks = [
+  { k: "bow", l: "Bow 🎀" },
+  { k: "scarf", l: "Scarf 🧣" },
+];
+
+function DressUpTeddy({ onDone }) {
+  const [hat, setHat] = useState("party");
+  const [face, setFace] = useState(null);
+  const [neck, setNeck] = useState("bow");
+  const svgRef = useRef(null);
+  const heart = (x, y) =>
+    `M${x} ${y + 10}C${x - 16} ${y - 4} ${x - 6} ${y - 16} ${x} ${y - 6}C${x + 6} ${y - 16} ${x + 16} ${y - 4} ${x} ${y + 10}Z`;
+  const groups = [
+    { name: "Hat", opts: dressHats, val: hat, set: setHat },
+    { name: "Face", opts: dressFaces, val: face, set: setFace },
+    { name: "Neck", opts: dressNecks, val: neck, set: setNeck },
+  ];
+  const rand = (opts) =>
+    [null, ...opts.map((o) => o.k)][
+      Math.floor(Math.random() * (opts.length + 1))
+    ];
+  const surprise = () => {
+    setHat(rand(dressHats) || "crown");
+    setFace(rand(dressFaces));
+    setNeck(rand(dressNecks));
+    onDone();
+  };
+  const clear = () => {
+    setHat(null);
+    setFace(null);
+    setNeck(null);
+  };
+  const save = () => {
+    const xml = new XMLSerializer().serializeToString(svgRef.current);
+    const url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml" }));
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = 660;
+      c.height = 822;
+      const g = c.getContext("2d");
+      const grad = g.createLinearGradient(0, 0, 660, 822);
+      grad.addColorStop(0, "#ffd6ea");
+      grad.addColorStop(1, "#d9ceff");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 660, 822);
+      g.drawImage(img, 0, 0, 660, 822);
+      URL.revokeObjectURL(url);
+      c.toBlob((b) => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(b);
+        a.download = "my-teddy.png";
+        a.click();
+      });
+    };
+    img.src = url;
+    onDone();
+  };
+
+  return (
+    <div className="dress-box">
+      <svg
+        ref={svgRef}
+        viewBox="0 -24 220 274"
+        width="220"
+        height="274"
+        className="dress-teddy"
+        role="img"
+        aria-label="Teddy bear you can dress up"
+      >
+        <circle cx="58" cy="52" r="26" fill="#c98f5e" />
+        <circle cx="162" cy="52" r="26" fill="#c98f5e" />
+        <circle cx="58" cy="52" r="14" fill="#f3cfa8" />
+        <circle cx="162" cy="52" r="14" fill="#f3cfa8" />
+        <ellipse cx="110" cy="205" rx="58" ry="46" fill="#d9a06b" />
+        <ellipse cx="110" cy="210" rx="34" ry="30" fill="#f3cfa8" />
+        <path d={heart(110, 214)} fill="#ff8fbd" />
+        <ellipse cx="78" cy="238" rx="20" ry="11" fill="#c98f5e" />
+        <ellipse cx="142" cy="238" rx="20" ry="11" fill="#c98f5e" />
+        <ellipse
+          cx="54"
+          cy="196"
+          rx="15"
+          ry="36"
+          fill="#c98f5e"
+          transform="rotate(12 72 170)"
+        />
+        <ellipse
+          cx="166"
+          cy="196"
+          rx="15"
+          ry="36"
+          fill="#c98f5e"
+          transform="rotate(-12 148 170)"
+        />
+        <circle cx="110" cy="100" r="62" fill="#d9a06b" />
+        <ellipse cx="110" cy="122" rx="27" ry="21" fill="#f3cfa8" />
+        <ellipse cx="110" cy="112" rx="9" ry="6.5" fill="#5a3a2a" />
+        <path
+          d="M110 118v8m-10 0q10 9 20 0"
+          stroke="#5a3a2a"
+          strokeWidth="3"
+          fill="none"
+          strokeLinecap="round"
+        />
+        <circle cx="86" cy="92" r="8" fill="#2b1d18" />
+        <circle cx="134" cy="92" r="8" fill="#2b1d18" />
+        <circle cx="88.5" cy="89.5" r="2.5" fill="#fff" />
+        <circle cx="136.5" cy="89.5" r="2.5" fill="#fff" />
+        <ellipse
+          cx="68"
+          cy="112"
+          rx="11"
+          ry="7"
+          fill="#ff8fb3"
+          opacity="0.55"
+        />
+        <ellipse
+          cx="152"
+          cy="112"
+          rx="11"
+          ry="7"
+          fill="#ff8fb3"
+          opacity="0.55"
+        />
+
+        {face === "round" && (
+          <g fill="#ffffff33" stroke="#5a3a2a" strokeWidth="3">
+            <circle cx="86" cy="92" r="15" />
+            <circle cx="134" cy="92" r="15" />
+            <path d="M101 92h18" fill="none" />
+          </g>
+        )}
+        {face === "hearts" && (
+          <g fill="#ff8fbd" fillOpacity="0.9" stroke="#d96ea0" strokeWidth="2">
+            <path d={heart(86, 92)} transform="translate(0 -2) scale(1)" />
+            <path d={heart(134, 92)} />
+            <path d="M99 90h22" fill="none" />
+          </g>
+        )}
+        {face === "sun" && (
+          <g fill="#1d1627">
+            <rect x="68" y="80" width="36" height="22" rx="9" />
+            <rect x="116" y="80" width="36" height="22" rx="9" />
+            <rect x="102" y="86" width="16" height="4" />
+            <rect x="73" y="84" width="10" height="4" rx="2" fill="#ffffff55" />
+            <rect
+              x="121"
+              y="84"
+              width="10"
+              height="4"
+              rx="2"
+              fill="#ffffff55"
+            />
+          </g>
+        )}
+
+        {neck === "bow" && (
+          <g>
+            <path d="M110 168L88 156V180Z" fill="#ff8fbd" />
+            <path d="M110 168L132 156V180Z" fill="#ff8fbd" />
+            <circle cx="110" cy="168" r="6" fill="#d96ea0" />
+          </g>
+        )}
+        {neck === "scarf" && (
+          <g fill="#8fd3ff">
+            <path d="M66 156Q110 182 154 156L156 172Q110 198 64 172Z" />
+            <path d="M132 176l14 38 18-6-10-34Z" fill="#6bbcf0" />
+          </g>
+        )}
+
+        {hat === "party" && (
+          <g>
+            <path d="M84 48L110 -8L136 48Z" fill="#ff8fbd" />
+            <path d="M92 32l36 0M97 20l26 0" stroke="#fff" strokeWidth="3" />
+            <circle cx="110" cy="-8" r="7" fill="#ffd36e" />
+          </g>
+        )}
+        {hat === "crown" && (
+          <g fill="#ffd36e" stroke="#e8a93a" strokeWidth="2">
+            <path d="M76 50L80 14L96 34L110 8L124 34L140 14L144 50Z" />
+            <circle cx="110" cy="30" r="4" fill="#ff8fbd" stroke="none" />
+            <circle cx="90" cy="42" r="3" fill="#8fd3ff" stroke="none" />
+            <circle cx="130" cy="42" r="3" fill="#8fd3ff" stroke="none" />
+          </g>
+        )}
+        {hat === "flowers" && (
+          <g>
+            {[
+              [76, 52, "#ff8fbd"],
+              [92, 42, "#fff"],
+              [110, 38, "#c5a5ff"],
+              [128, 42, "#ff8fbd"],
+              [144, 52, "#fff"],
+            ].map(([x, y, c], i) => (
+              <g key={i}>
+                <circle cx={x} cy={y} r="9" fill={c} />
+                <circle cx={x} cy={y} r="3.5" fill="#ffd36e" />
+              </g>
+            ))}
+          </g>
+        )}
+      </svg>
+
+      {groups.map((g) => (
+        <div className="dress-row" key={g.name}>
+          <small>{g.name}</small>
+          <div className="dress-opts">
+            {g.opts.map((o) => (
+              <button
+                key={o.k}
+                className={`dress-chip ${g.val === o.k ? "on" : ""}`}
+                onClick={() => g.set(g.val === o.k ? null : o.k)}
+              >
+                {o.l}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+      <div className="dress-actions">
+        <button className="wish-button" onClick={surprise}>
+          Surprise me 🎲
+        </button>
+        <button className="wish-button" onClick={save}>
+          Save photo 📸
+        </button>
+        <button className="dress-chip" onClick={clear}>
+          Clear
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const polaroidPhotos = [
+  { src: "/memories/bestu-1.jpg", cap: "Random snap 📸", x: 4, y: 4, r: -6 },
+  { src: "/memories/bestu-2.jpg", cap: "Silly us 😂", x: 36, y: 1, r: 4 },
+  { src: "/memories/bestu-3.jpg", cap: "Happy day ✨", x: 66, y: 6, r: -3 },
+  { src: "/memories/bestu-4.jpg", cap: "Main character 👑", x: 8, y: 40, r: 5 },
+  { src: "/memories/bestu-5.jpg", cap: "Good times 🌸", x: 38, y: 36, r: -5 },
+  { src: "/memories/bestu-6.jpg", cap: "Always 🫶", x: 66, y: 42, r: 3 },
+];
+
+function PolaroidWall() {
+  const [pos, setPos] = useState(() =>
+    polaroidPhotos.map((p, i) => ({ x: p.x, y: p.y, r: p.r, z: i + 1 })),
+  );
+  const top = useRef(10);
+  const drag = useRef(null);
+  const board = useRef(null);
+  const down = (e, i) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    top.current += 1;
+    drag.current = {
+      i,
+      sx: e.clientX,
+      sy: e.clientY,
+      ox: pos[i].x,
+      oy: pos[i].y,
+    };
+    const z = top.current;
+    setPos((p) => p.map((q, k) => (k === i ? { ...q, z } : q)));
+  };
+  const move = (e) => {
+    const d = drag.current;
+    if (!d) return;
+    const r = board.current.getBoundingClientRect();
+    const x = Math.max(
+      0,
+      Math.min(70, d.ox + ((e.clientX - d.sx) / r.width) * 100),
+    );
+    const y = Math.max(
+      0,
+      Math.min(58, d.oy + ((e.clientY - d.sy) / r.height) * 100),
+    );
+    setPos((p) => p.map((q, k) => (k === d.i ? { ...q, x, y } : q)));
+  };
+  const up = () => {
+    drag.current = null;
+  };
+  return (
+    <div className="polaroid-wrap">
+      <div className="polaroid-board" ref={board}>
+        {polaroidPhotos.map((ph, i) => (
+          <figure
+            key={ph.src}
+            className="polaroid"
+            style={{
+              left: `${pos[i].x}%`,
+              top: `${pos[i].y}%`,
+              transform: `rotate(${pos[i].r}deg)`,
+              zIndex: pos[i].z,
+            }}
+            onPointerDown={(e) => down(e, i)}
+            onPointerMove={move}
+            onPointerUp={up}
+            onPointerCancel={up}
+          >
+            <img src={ph.src} alt={ph.cap} draggable={false} />
+            <figcaption>{ph.cap}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <small>Drag the photos around ✋</small>
+    </div>
+  );
+}
+
+const timelineItems = [
+  {
+    k: "Chapter 1",
+    t: "The first hello 👋",
+    m: "A tiny hello that turned into a big friendship.",
+  },
+  {
+    k: "Chapter 2",
+    t: "Random snaps begin 📸",
+    m: "The photos, the silly faces, the happy memories.",
+  },
+  {
+    k: "Chapter 3",
+    t: "Inside jokes unlocked 😂",
+    m: "Laughing at things only the two of us understand.",
+  },
+  {
+    k: "Chapter 4",
+    t: "Late-night talks 🌙",
+    m: "Long chats about everything and nothing.",
+  },
+  {
+    k: "Chapter 5",
+    t: "Far, but never apart 🫶",
+    m: "Miles between us, but you are always close at heart.",
+  },
+  {
+    k: "Today",
+    t: "Your birthday 🎂",
+    m: "Another chapter begins, and I am so happy to be in your story.",
+  },
+];
+
+function Timeline() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const nodes = ref.current.querySelectorAll(".tl-item");
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("in");
+            io.unobserve(e.target);
+          }
+        }),
+      { threshold: 0.25 },
+    );
+    nodes.forEach((n) => io.observe(n));
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div className="timeline" ref={ref}>
+      {timelineItems.map((it) => (
+        <div className="tl-item" key={it.k}>
+          <div className="tl-card">
+            <small>{it.k}</small>
+            <h3>{it.t}</h3>
+            <p>{it.m}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SkyLantern() {
+  const [text, setText] = useState("");
+  const [lanterns, setLanterns] = useState([]);
+  const [note, setNote] = useState("Write a wish and let it fly 🏮");
+  const idRef = useRef(0);
+  const release = () => {
+    const t = (text.trim() || "A secret wish ✨").slice(0, 60);
+    idRef.current += 1;
+    const l = {
+      id: idRef.current,
+      t,
+      left: 6 + Math.random() * 68,
+      d: 8 + Math.random() * 3,
+    };
+    setLanterns((p) => [...p.slice(-7), l]);
+    setText("");
+    setNote("Your wish is floating up to the stars ✨");
+  };
+  return (
+    <div className="lantern-box">
+      <div className="lantern-sky">
+        {lanterns.map((l) => (
+          <div
+            key={l.id}
+            className="lantern"
+            style={{ left: `${l.left}%`, "--d": `${l.d}s` }}
+            onAnimationEnd={(e) => {
+              if (e.target === e.currentTarget)
+                setLanterns((p) => p.filter((x) => x.id !== l.id));
+            }}
+          >
+            <div className="lantern-body">🏮</div>
+            <small>{l.t}</small>
+          </div>
+        ))}
+        <div className="lantern-note">{note}</div>
+      </div>
+      <div className="lantern-form">
+        <input
+          value={text}
+          maxLength={60}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && release()}
+          placeholder="Type your wish…"
+          aria-label="Your wish"
+        />
+        <button className="wish-button" onClick={release}>
+          Release 🏮
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   const [opened, setOpened] = useState(false);
   const [letterOpen, setLetterOpen] = useState(false);
@@ -1215,7 +1788,7 @@ export default function Home() {
             <h2>
               Blow the <span>candles</span>
             </h2>
-            <CandleCake onDone={celebrate} />
+            <CandleCake />
           </section>
 
           <section className="section memories" id="memories">
@@ -1331,6 +1904,30 @@ export default function Home() {
 
           <section className="section">
             <div className="section-kicker">
+              <Heart size={15} /> our story
+            </div>
+            <h2>
+              Friendship <span>timeline</span>
+            </h2>
+            <p className="section-intro">
+              Scroll down to see our little story unfold.
+            </p>
+            <Timeline />
+          </section>
+
+          <section className="section">
+            <div className="section-kicker">
+              <Camera size={15} /> our wall
+            </div>
+            <h2>
+              Polaroid <span>wall</span>
+            </h2>
+            <p className="section-intro">Move our favourite moments around.</p>
+            <PolaroidWall />
+          </section>
+
+          <section className="section">
+            <div className="section-kicker">
               <Heart size={15} /> far, yet close
             </div>
             <h2>
@@ -1348,6 +1945,19 @@ export default function Home() {
             </h2>
             <p className="section-intro">Teddy hugs you till I can.</p>
             <TeddyHug onDone={celebrate} />
+          </section>
+
+          <section className="section dress-section">
+            <div className="section-kicker">
+              <Sparkles size={15} /> style the teddy
+            </div>
+            <h2>
+              Dress up <span>Teddy</span>
+            </h2>
+            <p className="section-intro">
+              Pick a hat, glasses and a bow, then save your teddy photo.
+            </p>
+            <DressUpTeddy onDone={celebrate} />
           </section>
 
           <section className="section">
@@ -1393,6 +2003,19 @@ export default function Home() {
             </h2>
             <p className="section-intro">Type the secret word only we know.</p>
             <SecretPage onDone={celebrate} />
+          </section>
+
+          <section className="section lantern-section">
+            <div className="section-kicker">
+              <Sparkles size={15} /> make a wish
+            </div>
+            <h2>
+              Sky <span>lantern</span>
+            </h2>
+            <p className="section-intro">
+              Write a wish and watch it float to the stars.
+            </p>
+            <SkyLantern />
           </section>
 
           <section className="section game-section">
