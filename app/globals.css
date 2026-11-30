@@ -2457,7 +2457,7 @@ button.award {
     inset: 0;
     z-index: 70;
     pointer-events: none;
-    animation: fwLife 7s ease forwards
+    animation: fwLife 10s ease forwards;
 }
 
 @keyframes fwLife {
@@ -2493,26 +2493,39 @@ button.award {
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 20px
+    padding: 20px;
+    z-index: 2;
 }
 
+/* Text ke peeche subtle dark glass background */
 .hb-line {
     display: flex;
     font-family: 'Playfair Display', serif;
-    font-weight: 700;
-    font-size: clamp(40px, 12vw, 96px);
-    line-height: 1.1
+    font-weight: 800;
+    font-size: clamp(38px, 11vw, 90px);
+    line-height: 1.1;
+    padding: 4px 18px;
+    border-radius: 18px;
+    background: rgba(10, 5, 20, 0.35);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
 }
 
 .hb-line span {
     display: inline-block;
-    background: linear-gradient(180deg, #fff3bf, #ff9ec9);
+    background: linear-gradient(180deg,
+            #ffffff 0%,
+            #ffe89a 45%,
+            #ffc45c 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    filter: drop-shadow(0 4px 14px #00000066);
+
+    filter:
+        drop-shadow(0 0 4px #ffdf8a) drop-shadow(0 0 12px #ffb347) drop-shadow(0 4px 8px #000);
+
     opacity: 0;
-    animation: hbPop .6s cubic-bezier(.3, 1.8, .5, 1) forwards
+    animation: hbPop .6s cubic-bezier(.3, 1.8, .5, 1) forwards;
 }
 
 @keyframes hbPop {
@@ -2528,13 +2541,23 @@ button.award {
 }
 
 .hb-sub {
-    margin-top: 14px;
-    font-weight: 600;
+    margin-top: 20px;
+    padding: 10px 18px;
+    border-radius: 30px;
+    background: rgba(15, 8, 25, 0.65);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+
+    font-weight: 700;
     font-size: clamp(14px, 4vw, 20px);
-    color: #fff;
-    text-shadow: 0 2px 12px #000a;
+    color: #fff5d6;
+
+    text-shadow:
+        0 0 8px #ffb347,
+        0 2px 8px #000;
+
     opacity: 0;
-    animation: hbFade .8s 1.4s forwards
+    animation: hbFade .8s 1.4s forwards;
 }
 
 @keyframes hbFade {

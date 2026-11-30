@@ -236,7 +236,7 @@ const MY_CITY = "Surat";
 const HER_CITY = "Mihona";
 const DISTANCE = "1,040 km";
 const CAPSULE_DATE = "2027-07-31T00:00:00";
-const SECRET_WORD = "bestu";
+const SECRET_WORD = "sparkle";
 
 const openWhen = [
   {
@@ -524,11 +524,12 @@ function Fireworks() {
     window.addEventListener("resize", resize);
     const colors = [
       "#ffd36e",
-      "#ff8fbd",
+      "#ff4f87",
       "#c5a5ff",
       "#8fd3ff",
       "#ffb347",
-      "#fff3bf",
+      "#ffffff",
+      "#ff69f0",
     ];
     const pick = () => colors[Math.floor(Math.random() * colors.length)];
     let rockets = [];
@@ -621,12 +622,16 @@ function CandleCake() {
   useEffect(() => () => clearTimeout(timer.current), []);
   const toggle = () => {
     clearTimeout(timer.current);
+
     if (!out) {
       setShow(true);
-      timer.current = setTimeout(() => setShow(false), 7000);
+
+      // Fireworks for 10 seconds
+      timer.current = setTimeout(() => setShow(false), 10000);
     } else {
       setShow(false);
     }
+
     setOut(!out);
   };
   return (
@@ -707,8 +712,8 @@ function CandleCake() {
       </svg>
       <p className="candle-msg">
         {out
-          ? "Wish made! May it come true 💫"
-          : "Close your eyes, make a wish, then blow!"}
+          ? "✨ Happy Birthday! ✨"
+          : "Close your eyes, make a wish, then blow! 🕯️"}
       </p>
       <button className="wish-button" onClick={toggle}>
         {out ? "Light them again 🕯️" : "Blow the candles 🎂"}
@@ -1362,7 +1367,7 @@ const polaroidPhotos = [
   { src: "/memories/bestu-1.jpg", cap: "Random snap 📸", x: 4, y: 4, r: -6 },
   { src: "/memories/bestu-2.jpg", cap: "Silly us 😂", x: 36, y: 1, r: 4 },
   { src: "/memories/bestu-3.jpg", cap: "Happy day ✨", x: 66, y: 6, r: -3 },
-  { src: "/memories/bestu-4.jpg", cap: "Main character 👑", x: 8, y: 40, r: 5 },
+  { src: "/memories/bestu-7.jpg", cap: "Main character 👑", x: 8, y: 40, r: 5 },
   { src: "/memories/bestu-5.jpg", cap: "Good times 🌸", x: 38, y: 36, r: -5 },
   { src: "/memories/bestu-6.jpg", cap: "Always 🫶", x: 66, y: 42, r: 3 },
 ];
@@ -1428,71 +1433,6 @@ function PolaroidWall() {
         ))}
       </div>
       <small>Drag the photos around ✋</small>
-    </div>
-  );
-}
-
-const timelineItems = [
-  {
-    k: "Chapter 1",
-    t: "The first hello 👋",
-    m: "A tiny hello that turned into a big friendship.",
-  },
-  {
-    k: "Chapter 2",
-    t: "Random snaps begin 📸",
-    m: "The photos, the silly faces, the happy memories.",
-  },
-  {
-    k: "Chapter 3",
-    t: "Inside jokes unlocked 😂",
-    m: "Laughing at things only the two of us understand.",
-  },
-  {
-    k: "Chapter 4",
-    t: "Late-night talks 🌙",
-    m: "Long chats about everything and nothing.",
-  },
-  {
-    k: "Chapter 5",
-    t: "Far, but never apart 🫶",
-    m: "Miles between us, but you are always close at heart.",
-  },
-  {
-    k: "Today",
-    t: "Your birthday 🎂",
-    m: "Another chapter begins, and I am so happy to be in your story.",
-  },
-];
-
-function Timeline() {
-  const ref = useRef(null);
-  useEffect(() => {
-    const nodes = ref.current.querySelectorAll(".tl-item");
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add("in");
-            io.unobserve(e.target);
-          }
-        }),
-      { threshold: 0.25 },
-    );
-    nodes.forEach((n) => io.observe(n));
-    return () => io.disconnect();
-  }, []);
-  return (
-    <div className="timeline" ref={ref}>
-      {timelineItems.map((it) => (
-        <div className="tl-item" key={it.k}>
-          <div className="tl-card">
-            <small>{it.k}</small>
-            <h3>{it.t}</h3>
-            <p>{it.m}</p>
-          </div>
-        </div>
-      ))}
     </div>
   );
 }
@@ -1750,9 +1690,7 @@ export default function Home() {
             <div className="tiny-pill">
               <PartyPopper size={14} /> your special day
             </div>
-            <div className="cake-art">
-              🎂<span className="cake-spark">✦</span>
-            </div>
+
             <h1>
               Happy Birthday,
               <br />
@@ -1904,20 +1842,7 @@ export default function Home() {
 
           <section className="section">
             <div className="section-kicker">
-              <Heart size={15} /> our story
-            </div>
-            <h2>
-              Friendship <span>timeline</span>
-            </h2>
-            <p className="section-intro">
-              Scroll down to see our little story unfold.
-            </p>
-            <Timeline />
-          </section>
-
-          <section className="section">
-            <div className="section-kicker">
-              <Camera size={15} /> our wall
+              <Camera size={15} /> picture wall
             </div>
             <h2>
               Polaroid <span>wall</span>
