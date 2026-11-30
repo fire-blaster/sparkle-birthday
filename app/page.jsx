@@ -716,6 +716,268 @@ function TeddyHug({ onDone }) {
   );
 }
 
+const LINES = [
+  [0, 1, 2],
+  [3, 4, 5],
+  [6, 7, 8],
+  [0, 3, 6],
+  [1, 4, 7],
+  [2, 5, 8],
+  [0, 4, 8],
+  [2, 4, 6],
+];
+const winnerOf = (b) => {
+  for (const [a, c, d] of LINES)
+    if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+  return null;
+};
+const pickMove = (b) => {
+  const empty = b.map((v, i) => (v ? null : i)).filter((i) => i !== null);
+  const find = (mark) => {
+    for (const l of LINES) {
+      const vals = l.map((i) => b[i]);
+      if (vals.filter((v) => v === mark).length === 2 && vals.includes(null))
+        return l[vals.indexOf(null)];
+    }
+    return null;
+  };
+  if (Math.random() < 0.25)
+    return empty[Math.floor(Math.random() * empty.length)];
+  const w = find("O");
+  if (w !== null) return w;
+  const bl = find("X");
+  if (bl !== null) return bl;
+  if (b[4] === null) return 4;
+  const corners = [0, 2, 6, 8].filter((i) => b[i] === null);
+  if (corners.length)
+    return corners[Math.floor(Math.random() * corners.length)];
+  return empty[0];
+};
+
+function TicTacToe({ onDone }) {
+  const [b, setB] = useState(Array(9).fill(null));
+  const [busy, setBusy] = useState(false);
+  const timer = useRef(null);
+  const win = winnerOf(b);
+  const full = b.every(Boolean);
+  const over = Boolean(win) || full;
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const play = (i) => {
+    if (b[i] || over || busy) return;
+    const nb = [...b];
+    nb[i] = "X";
+    setB(nb);
+    if (winnerOf(nb)) {
+      onDone();
+      return;
+    }
+    if (nb.every(Boolean)) return;
+    setBusy(true);
+    timer.current = setTimeout(() => {
+      const n = [...nb];
+      const m = pickMove(n);
+      if (m !== undefined) n[m] = "O";
+      setB(n);
+      setBusy(false);
+    }, 600);
+  };
+  const reset = () => {
+    clearTimeout(timer.current);
+    setB(Array(9).fill(null));
+    setBusy(false);
+  };
+  const msg =
+    win === "X"
+      ? "You beat Teddy! 🎉 Teddy says: okay, you are the champion!"
+      : win === "O"
+        ? "Teddy won this one 🧸 Try again!"
+        : full
+          ? "It is a draw 🤝"
+          : busy
+            ? "Teddy is thinking… 🧸"
+            : "Your turn 💗";
+
+  return (
+    <div className="ttt-box">
+      <div className="ttt-board">
+        {b.map((v, i) => (
+          <button
+            key={i}
+            className={`ttt-cell ${v ? "filled" : ""}`}
+            onClick={() => play(i)}
+            aria-label={`Cell ${i + 1}`}
+          >
+            {v === "X" ? "💗" : v === "O" ? "🧸" : ""}
+          </button>
+        ))}
+      </div>
+      <p className="ttt-msg" aria-live="polite">
+        {msg}
+      </p>
+      <button className="wish-button" onClick={reset}>
+        {over ? "Play again 🎮" : "Restart"}
+      </button>
+    </div>
+  );
+}
+
+function PillowFight({ onDone }) {
+  const [hp, setHp] = useState({ p: 100, t: 100 });
+  const [charge, setCharge] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("Pick your move! 🛏️");
+  const [hit, setHit] = useState(null);
+  const timers = useRef([]);
+  const over = hp.p <= 0 || hp.t <= 0;
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const later = (fn, ms) => {
+    timers.current.push(setTimeout(fn, ms));
+  };
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const flash = (who) => {
+    setHit(who);
+    later(() => setHit(null), 400);
+  };
+
+  const teddyTurn = (php, thp) => {
+    const r = Math.random();
+    if (thp < 60 && r < 0.2) {
+      const h = rnd(10, 14);
+      setHp((s) => ({ ...s, t: Math.min(100, s.t + h) }));
+      setMsg(`Teddy hugs himself and heals ${h} 🧸💗`);
+      setBusy(false);
+      return;
+    }
+    const big = r < 0.7;
+    const d = big ? rnd(10, 16) : rnd(6, 10);
+    const np = Math.max(0, php - d);
+    setHp((s) => ({ ...s, p: np }));
+    flash("p");
+    setMsg(
+      np <= 0
+        ? "Teddy won this round 🧸 Rematch?"
+        : big
+          ? `Teddy swings a pillow! −${d} 🛏️`
+          : `Teddy tickles you! −${d} 🪶`,
+    );
+    setBusy(false);
+  };
+
+  const move = (type) => {
+    if (busy || over || (type === "special" && charge < 3)) return;
+    const n = { ...hp };
+    let text = "";
+    if (type === "pillow") {
+      const d = rnd(12, 20);
+      n.t = Math.max(0, hp.t - d);
+      text = `You smash Teddy with a pillow! −${d} 🛏️`;
+      flash("t");
+    } else if (type === "tickle") {
+      const d = rnd(8, 14);
+      n.t = Math.max(0, hp.t - d);
+      text = `You tickle Teddy! −${d} 🪶`;
+      flash("t");
+    } else if (type === "hug") {
+      const h = rnd(12, 18);
+      n.p = Math.min(100, hp.p + h);
+      text = `You hug yourself and heal ${h} 🤗`;
+    } else {
+      const d = rnd(28, 38);
+      n.t = Math.max(0, hp.t - d);
+      text = `SPARKLE BLAST! −${d} ✨💥`;
+      flash("t");
+    }
+    setCharge(type === "special" ? 0 : Math.min(3, charge + 1));
+    setHp(n);
+    if (n.t <= 0) {
+      setMsg(
+        "You won! 🎉 Teddy says: okay okay, you are the pillow champion 👑",
+      );
+      onDone();
+      return;
+    }
+    setMsg(text);
+    setBusy(true);
+    later(() => teddyTurn(n.p, n.t), 900);
+  };
+
+  const reset = () => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    setHp({ p: 100, t: 100 });
+    setCharge(0);
+    setBusy(false);
+    setHit(null);
+    setMsg("Pick your move! 🛏️");
+  };
+
+  return (
+    <div className="fight-box">
+      <div className="fight-arena">
+        <div
+          className={`fighter ${hit === "p" ? "is-hit" : ""} ${hp.p <= 0 ? "ko" : ""}`}
+        >
+          <span className="fighter-emoji">🦄</span>
+          <div className="hp">
+            <i style={{ width: `${hp.p}%` }} />
+          </div>
+          <small>You · {hp.p}</small>
+        </div>
+        <div className="vs">VS</div>
+        <div
+          className={`fighter ${hit === "t" ? "is-hit" : ""} ${hp.t <= 0 ? "ko" : ""}`}
+        >
+          <span className="fighter-emoji">🧸</span>
+          <div className="hp">
+            <i style={{ width: `${hp.t}%` }} />
+          </div>
+          <small>Teddy · {hp.t}</small>
+        </div>
+      </div>
+      <p className="fight-msg" aria-live="polite">
+        {msg}
+      </p>
+      {over ? (
+        <button className="primary-button" onClick={reset}>
+          Rematch 🥊
+        </button>
+      ) : (
+        <div className="fight-moves">
+          <button
+            className="move-btn"
+            disabled={busy}
+            onClick={() => move("pillow")}
+          >
+            Pillow smash 🛏️
+          </button>
+          <button
+            className="move-btn"
+            disabled={busy}
+            onClick={() => move("tickle")}
+          >
+            Tickle 🪶
+          </button>
+          <button
+            className="move-btn"
+            disabled={busy}
+            onClick={() => move("hug")}
+          >
+            Hug heal 🤗
+          </button>
+          <button
+            className="move-btn special"
+            disabled={busy || charge < 3}
+            onClick={() => move("special")}
+          >
+            Sparkle blast ✨ {charge >= 3 ? "READY" : `${charge}/3`}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Home() {
   const [opened, setOpened] = useState(false);
   const [letterOpen, setLetterOpen] = useState(false);
@@ -1144,6 +1406,32 @@ export default function Home() {
               Tap the hearts before they fall. You have 20 seconds!
             </p>
             <HeartGame onDone={celebrate} />
+          </section>
+
+          <section className="section ttt-section">
+            <div className="section-kicker">
+              <PartyPopper size={15} /> play with teddy
+            </div>
+            <h2>
+              Tic-tac-toe <span>vs Teddy</span>
+            </h2>
+            <p className="section-intro">
+              You are 💗, Teddy is 🧸. Can you win?
+            </p>
+            <TicTacToe onDone={celebrate} />
+          </section>
+
+          <section className="section fight-section">
+            <div className="section-kicker">
+              <PartyPopper size={15} /> a cute fight
+            </div>
+            <h2>
+              Pillow fight <span>vs Teddy</span>
+            </h2>
+            <p className="section-intro">
+              Smash, tickle, heal, and charge your Sparkle blast!
+            </p>
+            <PillowFight onDone={celebrate} />
           </section>
 
           <section className="section scratch-section">

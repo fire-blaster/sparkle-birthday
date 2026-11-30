@@ -1964,3 +1964,183 @@ button.award {
         background: #3a2b5ae6
     }
 }
+
+/* ===== Tic-tac-toe ===== */
+.ttt-section {
+    text-align: center
+}
+
+.ttt-box {
+    max-width: 320px;
+    margin: 0 auto
+}
+
+.ttt-board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px
+}
+
+.ttt-cell {
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    font-size: clamp(30px, 10vw, 44px);
+    color: inherit;
+    border: 1px solid #ffffff47;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #ffffff2e, #ffffff0f);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: inset 0 1px 0 #ffffff59, 0 8px 22px #1a0f3a38;
+    cursor: pointer;
+    transition: transform .2s cubic-bezier(.3, 1.6, .5, 1)
+}
+
+.ttt-cell:hover {
+    transform: scale(1.06)
+}
+
+.ttt-cell.filled {
+    animation: popIn .35s cubic-bezier(.3, 1.6, .5, 1)
+}
+
+.ttt-msg {
+    margin: 0 0 14px;
+    min-height: 1.6em;
+    font-weight: 600
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ttt-cell.filled {
+        animation: none
+    }
+}
+
+/* ===== Pillow fight ===== */
+.fight-section {
+    text-align: center
+}
+
+.fight-box {
+    max-width: 420px;
+    margin: 0 auto
+}
+
+.fight-arena {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px
+}
+
+.fighter {
+    flex: 1;
+    padding: 16px 10px;
+    border: 1px solid #ffffff47;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #ffffff2e, #ffffff0f);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: inset 0 1px 0 #ffffff59, 0 10px 28px #1a0f3a38;
+    transition: transform .4s, opacity .4s
+}
+
+.fighter-emoji {
+    display: block;
+    font-size: clamp(48px, 14vw, 70px);
+    animation: bob 3s ease-in-out infinite
+}
+
+.hp {
+    height: 10px;
+    margin: 10px auto 6px;
+    border-radius: 10px;
+    background: #ffffff26;
+    overflow: hidden
+}
+
+.hp i {
+    display: block;
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #ff8fbd, #ffd36e);
+    transition: width .4s
+}
+
+.vs {
+    font-weight: 700;
+    color: var(--gold)
+}
+
+.is-hit {
+    animation: hitShake .4s
+}
+
+.ko {
+    transform: rotate(18deg) scale(.92);
+    opacity: .5
+}
+
+@keyframes hitShake {
+    0%, 100% {
+        transform: translateX(0)
+    }
+
+    25% {
+        transform: translateX(-10px) rotate(-3deg)
+    }
+
+    75% {
+        transform: translateX(10px) rotate(3deg)
+    }
+}
+
+.fight-msg {
+    min-height: 3em;
+    margin: 16px 0;
+    font-weight: 600
+}
+
+.fight-moves {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px
+}
+
+.move-btn {
+    padding: 14px 8px;
+    font: inherit;
+    font-weight: 600;
+    color: inherit;
+    border: 1px solid #ffffff47;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #ffffff2e, #ffffff0f);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: inset 0 1px 0 #ffffff59;
+    cursor: pointer;
+    transition: transform .2s cubic-bezier(.3, 1.6, .5, 1)
+}
+
+.move-btn:hover:not(:disabled) {
+    transform: translateY(-3px)
+}
+
+.move-btn:disabled {
+    opacity: .45;
+    cursor: not-allowed
+}
+
+.move-btn.special:not(:disabled) {
+    border-color: var(--gold);
+    box-shadow: 0 0 18px #e8c87966
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fighter-emoji, .is-hit {
+        animation: none
+    }
+}
