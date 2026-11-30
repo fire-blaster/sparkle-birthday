@@ -1365,7 +1365,7 @@ function DressUpTeddy({ onDone }) {
 
 const polaroidPhotos = [
   { src: "/memories/bestu-1.jpg", cap: "Random snap 📸", x: 4, y: 4, r: -6 },
-  { src: "/memories/bestu-2.jpg", cap: "Silly us 😂", x: 36, y: 1, r: 4 },
+  { src: "/memories/bestu-2.jpg", cap: "Silly 😂", x: 36, y: 1, r: 4 },
   { src: "/memories/bestu-3.jpg", cap: "Happy day ✨", x: 66, y: 6, r: -3 },
   { src: "/memories/bestu-7.jpg", cap: "Main character 👑", x: 8, y: 40, r: 5 },
   { src: "/memories/bestu-5.jpg", cap: "Good times 🌸", x: 38, y: 36, r: -5 },
